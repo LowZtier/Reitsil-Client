@@ -1,0 +1,9 @@
+vanilla.json 265c7e47aad4c74f6085a49667d3a828f48d63f484def2ae70b5e426e5b7cba6 https://piston-meta.mojang.com/v1/packages/ed5d8789ed29872ea2ef1c348302b0c55e3f3468/1.7.10.json
+mappings.zip d49df5c445dcf00ada532ab3b0e4283bf4b05ac13f210647658dfd3cec8b34c2 https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp/1.7.10/mcp-1.7.10-srg.zip
+names.zip 83d303a80071582cd07d41b35aa77c178d609a27c69c8472b794636eb50905b0 https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/12-1.7.10/mcp_stable-12-1.7.10.zip
+launchwrapper.jar 57f402b626d16cc2705bf2a37add7adbb074f0ca3b3102fa6e23aa303dae682f https://libraries.minecraft.net/net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar
+asm.jar adf46d5e34940bdf148ecdd26a9ee8eea94496a72034ff7141066b3eea5c4e9d https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7/asm-9.7.jar
+asm-tree.jar 62f4b3bc436045c1acb5c3ba2d8ec556ec3369093d7f5d06c747eb04b56d52b1 https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.7/asm-tree-9.7.jar
+asm-commons.jar 389bc247958e049fc9a0408d398c92c6d370c18035120395d4cba1d9d9304b7a https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.7/asm-commons-9.7.jar
+log4j-api.jar 09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4 https://repo.maven.apache.org/maven2/org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar
+log4j-core.jar 5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646 https://repo.maven.apache.org/maven2/org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar

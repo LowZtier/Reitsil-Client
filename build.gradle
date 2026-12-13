@@ -1,0 +1,126 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
+plugins { id 'java' }
+group = 'dev.qiyu'
+version = '3.1.2'
+if (JavaVersion.current() != JavaVersion.VERSION_1_8) throw new GradleException('Use JDK 8 for Gradle and javac.')
+sourceCompatibility = targetCompatibility = '1.8'
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+def obtain = { String name, String hash, String url ->
+    File target = file(".deps/$name")
+    def matches = { File f ->
+        f.isFile() && MessageDigest.getInstance(hash.size() == 40 ? "SHA-1" : "SHA-256")
+            .digest(f.bytes).encodeHex().toString() == hash
+    }
+    if (!matches(target)) {
+        target.parentFile.mkdirs()
+        File tmp = new File(target.path + '.part')
+        if (gradle.startParameter.offline) throw new GradleException("Missing or invalid: $target")
+        exec {
+            commandLine 'curl','-fsSL','--proto','=https','--retry','3','--connect-timeout','15',
+                '--max-time','120',url,'-o',tmp.absolutePath
+        }
+        if (!matches(tmp)) throw new GradleException("Checksum mismatch: $name")
+        java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+tasks.register('prepareVanilla') {
+    doLast {
+        file('tools/dependencies.lock').eachLine { row ->
+            def p = row.split(' ')
+            obtain(p[0],p[1],p[2])
+        }
+        def mc = new JsonSlurper().parse(file('.deps/vanilla.json'))
+        obtain('client.jar', mc.downloads.client.sha1, mc.downloads.client.url)
+        mc.libraries.each { lib ->
+            def a = lib.downloads.artifact
+            if (a) obtain('lib/' + a.path.tokenize('/').last(), a.sha1, a.url)
+        }
+    }
+}
+
+def asm = files('.deps/asm.jar','.deps/asm-tree.jar')
+def mappingLibs = asm + files('.deps/asm-commons.jar')
+def mappings = files('.deps/mappings.zip','.deps/names.zip')
+def devJar = file('build/vanilla-dev.jar')
+def prod = file("build/libs/Reitsil-${version}.jar")
+def wrapperLib = files('.deps/launchwrapper.jar')
+def vanillaLibs = fileTree('.deps/lib') { include '*.jar'; exclude '*natives*' }
+tasks.register('compileMapper', JavaCompile) {
+    dependsOn 'prepareVanilla'
+    source 'tools/Remap.java'
+    classpath = mappingLibs
+    destinationDirectory.set(file('build/mapper'))
+}
+def mapper = files('build/mapper') + mappingLibs
+tasks.register('deobf', JavaExec) {
+    dependsOn 'compileMapper'
+    classpath = mapper
+    mainClass = 'Remap'
+    inputs.files mappings, '.deps/client.jar'
+    outputs.file devJar
+    args '.deps/client.jar', devJar
+}
+dependencies {
+    compileOnly asm + wrapperLib + vanillaLibs + files(devJar)
+    testImplementation asm + wrapperLib + vanillaLibs + files(devJar)
+}
+compileJava.dependsOn 'deobf'
+jar {
+    archiveClassifier.set('dev')
+    manifest { attributes 'TweakClass':'dev.qiyu.launch.Tweaker' }
+}
+tasks.register('reobf', JavaExec) {
+    dependsOn jar
+    classpath = mapper
+    mainClass = 'Remap'
+    inputs.files mappings, devJar, jar.archiveFile
+    outputs.file prod
+    args jar.archiveFile.get().asFile, prod, devJar
+}
+assemble.dependsOn 'reobf'
+['pcl','pclOptiFine'].each { taskName ->
+    def withOptiFine = taskName == 'pclOptiFine'
+    tasks.register(taskName, Zip) {
+        dependsOn 'reobf','check'
+        archiveFileName.set(withOptiFine ? 'Reitsil-PCL2-OptiFine.zip' : 'Reitsil-PCL2.zip')
+        destinationDirectory.set(file('build/distributions'))
+        from('src/main/resources/assets/qiyu/icon.png') { into 'versions/Reitsil/PCL'; rename { 'Logo.png' } }
+        from('pcl/Reitsil.json') {
+            into 'versions/Reitsil'
+            if (withOptiFine) filter { String line ->
+                line.contains('"libraries": [') ? line+'\n    {"name": "optifine:OptiFine:1.7.10_HD_U_E7"},' : line
+            }
+        }
+        def libs = [prod, file('.deps/launchwrapper.jar'),file('.deps/asm.jar'),file('.deps/asm-tree.jar'), file('.deps/log4j-api.jar'), file('.deps/log4j-core.jar')]
+        new JsonSlurper().parse(file('pcl/Reitsil.json')).libraries.eachWithIndex { lib,i ->
+            def (g,a,v) = lib.name.split(':')
+            from(libs[i]) {
+                into "libraries/${g.replace('.','/')}/$a/$v"
+                rename { "${a}-${v}.jar" }
+            }
+        }
+    }
+}
+tasks.named('pcl') { dependsOn 'pclOptiFine' }
+
+tasks.register('verifyClient', JavaExec) {
+    dependsOn 'reobf','testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.qiyu.Checks'
+    jvmArgs '-Xverify:all'
+    args '.deps/client.jar', prod, file('build/checks')
+}
+check.dependsOn 'verifyClient'
+tasks.register('glCheck', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.qiyu.GlCheck'
+    systemProperty 'java.library.path',file('.deps/natives').absolutePath
+}

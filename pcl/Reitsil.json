@@ -1,0 +1,16 @@
+{
+  "id": "Reitsil",
+  "inheritsFrom": "1.7.10",
+  "jar": "1.7.10",
+  "type": "release",
+  "mainClass": "net.minecraft.launchwrapper.Launch",
+  "minecraftArguments": "--username ${auth_player_name} --version ${version_name} --gameDir ${game_directory} --assetsDir ${assets_root} --assetIndex ${assets_index_name} --uuid ${auth_uuid} --accessToken ${auth_access_token} --userProperties ${user_properties} --userType ${user_type} --tweakClass dev.qiyu.launch.Tweaker",
+  "libraries": [
+    {"name": "dev.qiyu:Reitsil:3.1.2"},
+    {"name": "net.minecraft:launchwrapper:1.12"},
+    {"name": "org.ow2.asm:asm:9.7"},
+    {"name": "org.ow2.asm:asm-tree:9.7"},
+    {"name": "org.apache.logging.log4j:log4j-api:2.17.2"},
+    {"name": "org.apache.logging.log4j:log4j-core:2.17.2"}
+  ]
+}

@@ -1,0 +1,22 @@
+Reitsil Client 3.1.2  ·  Minecraft Java 1.7.10
+
+安装
+1. 退出游戏和 PCL2，将压缩包解压到普通文件夹，运行 Reitsil-Setup.exe。需要 Windows 和 .NET Framework 4.5 或更高版本，建议使用 4.8。
+2. 点击“选择文件夹”，选择 PCL2 使用的 .minecraft 根目录。例如 E:\BaiduNetdiskDownload\一键玩MC\.minecraft。选到 .minecraft 这一层就可以了。
+3. 默认勾选“安装 OptiFine E7”。安装器从网上补齐原版 1.7.10、游戏资源和运行库，并校验文件。无需提前安装游戏或 OptiFine。如果无法连接 OptiFine 官网，可取消这一项安装原版模式。
+4. 需要 Java 时勾选“安装最新 Java 8”。安装器会获取适用于 Windows 的 Temurin 8 JRE 并解压到 .minecraft\runtime 下，不修改系统 Java。
+5. 点击“安装”，等待完成。重新打开 PCL2，刷新版本列表，选择 Reitsil。请用自己的游戏账号登录。
+6. 在 PCL2 的版本设置中选择 Java 8。如果刚安装了 Java 8，打开 .minecraft\Reitsil-Java8.txt，把里面的 javaw.exe 路径添加到启动器并选用。安装器不会修改 PCL2 的全局 Java 设置。
+
+升级与恢复
+同名 Reitsil 版本会升级，保留其他版本、游戏存档与现有配置。被替换的文件会备份到 .minecraft\Reitsil-backups 下按时间命名的目录。安装写入失败时会尝试还原。网络中断时可以重试，已校验的下载可复用。遇到文件被占用，关闭游戏和启动器后重试。
+如果 PCL2 已缓存旧图标，请刷新版本列表。开启版本隔离时，客户端配置及个人素材跟随当前游戏目录，位于 reitsil 文件夹。
+
+主要操作
+主界面或暂停菜单点 Client Settings，也可按右 Shift。点击卡片进入设置，旁边的开关控制启用状态。右上角搜索，左下角 Edit Order 排序，Edit HUD 调整位置和大小。滑轮或右侧滑块可滚动。
+在 Toggle Sprint 里开启 “Resume after inventory” 后，背包打开时不能移动，关背包时仍按着前进键就会恢复疾跑。已松开前进键则保持停止。
+Potion Effects 包含背包药水效果和始终居中选项。Chat 包含透明背景与聊天可见性设置。快速全屏始终开启。
+Crosshair 的 Vanilla 使用原版反色，选 Custom 可指定颜色。Full Bright、Time Changer、Weather Changer、Particles、Glint 和 Fire Overlay 只改变本机显示。
+主界面 Customization → Skins 输入玩家名，回车或点击 Fetch 联网读取皮肤。Sync to account 会在确认后修改本人账号的皮肤。
+主界面 Customization → Capes 点 Add 导入自己的 PNG 文件，可多选。每帧宽度为 64、128 或 256 像素，宽高比 2:1，动画按帧竖排，最多 32 帧，单文件上限 2 MB。点击卡片试穿，拖动角色旋转，点 Apply 应用，Name 改名，星号收藏，Delete 删除本地副本，Off 卸下。披风仅自己可见。
+Access Token 在主界面左上角。常规正版登录直接用 PCL2 即可。请勿分享登录令牌、剪贴板内容或含令牌的日志。
